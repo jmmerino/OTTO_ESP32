@@ -1,0 +1,185 @@
+//----------------------------------------------------------------
+//-- Otto DIY invests time and resources providing open source code and hardware,
+//-- please support by purchasing kits from https://www.ottodiy.com/
+//-- Make sure to have installed all libraries: https://github.com/OttoDIY/OttoDIYLib
+//-----------------------------------------------------------------
+#include <Arduino.h>
+#include <Wire.h>
+#include <SoftwareSerial.h>
+#include <Preferences.h>
+#include <Otto.h> //-- Otto Library
+Otto OttoBot;     // This is Otto!
+
+#define LeftLeg 25
+#define RightLeg 27
+#define LeftFoot 26
+#define RightFoot 14
+#define Buzzer 13
+
+Preferences preferences;
+
+double angle_rad = PI / 180.0;
+double angle_deg = 180.0 / PI;
+int YL;
+int YR;
+int RL;
+int RR;
+
+void calib_homePos()
+{
+  int servoPos[4];
+  servoPos[0] = 90;
+  servoPos[1] = 90;
+  servoPos[2] = 90;
+  servoPos[3] = 90;
+  OttoBot._moveServos(500, servoPos);
+  OttoBot.detachServos();
+}
+
+void setup()
+{
+  Serial.begin(115200);
+
+  OttoBot.init(LeftLeg, RightLeg, LeftFoot, RightFoot, true, Buzzer); // Set the servo pins and Buzzer pin
+  // OttoBot.home();
+    
+
+  preferences.begin("OttoServoTrims", false);
+  YL = preferences.getInt("0", 0);  
+  YR = preferences.getInt("1", 0);  
+  RL = preferences.getInt("2", 0);  
+  RR = preferences.getInt("3", 0);  
+  preferences.end();
+
+  if (YL > 128)
+    YL -= 256;
+  if (YR > 128)
+    YR -= 256;
+  if (RL > 128)
+    RL -= 256;  
+  if (RR > 128)
+    RR -= 256;
+
+  Serial.println("Initial trims from Preferences:");
+  Serial.print("YL: ");
+  Serial.println(YL);
+  Serial.print("YR: ");
+  Serial.println(YR);
+  Serial.print("RL: ");
+  Serial.println(RL);
+  Serial.print("RR: ");
+  Serial.println(RR);
+  
+  Serial.println("OTTO CALIBRATION PROGRAMsss");
+  Serial.println("PRESS a or z for adjusting Left Leg");
+  Serial.println("PRESS s or x for adjusting Left Foot");
+  Serial.println("PRESS k or m for adjusting Right Leg");
+  Serial.println("PRESS j or n for adjusting Right Foot");
+  Serial.println();
+  Serial.println("PRESS f to test Otto walking");
+  Serial.println("PRESS h to return servos to home position");
+}
+
+void loop()
+{
+  int charRead = 0;
+
+  if ((Serial.available()) > (0))
+  {
+    charRead = Serial.read();
+  }
+  if (((charRead) == ('a')))
+  {
+    YL++;
+    OttoBot.setTrims(YL, YR, RL, RR);
+    calib_homePos();
+    OttoBot.saveTrimsOnEEPROM();
+  }
+  else
+  {
+    if (((charRead) == ('z')))
+    {
+      YL--;
+      OttoBot.setTrims(YL, YR, RL, RR);
+      calib_homePos();
+      OttoBot.saveTrimsOnEEPROM();
+    }
+    else
+    {
+      if (((charRead) == ('s')))
+      {
+        RL++;
+        OttoBot.setTrims(YL, YR, RL, RR);
+        calib_homePos();
+        OttoBot.saveTrimsOnEEPROM();
+      }
+      else
+      {
+        if (((charRead) == ('x')))
+        {
+          RL--;
+          OttoBot.setTrims(YL, YR, RL, RR);
+          calib_homePos();
+          OttoBot.saveTrimsOnEEPROM();
+        }
+        else
+        {
+          if (((charRead) == ('k')))
+          {
+            YR++;
+            OttoBot.setTrims(YL, YR, RL, RR);
+            calib_homePos();
+            OttoBot.saveTrimsOnEEPROM();
+          }
+          else
+          {
+            if (((charRead) == ('m')))
+            {
+              YR--;
+              OttoBot.setTrims(YL, YR, RL, RR);
+              calib_homePos();
+              OttoBot.saveTrimsOnEEPROM();
+            }
+            else
+            {
+              if (((charRead) == ('j')))
+              {
+                RR++;
+                OttoBot.setTrims(YL, YR, RL, RR);
+                calib_homePos();
+                OttoBot.saveTrimsOnEEPROM();
+              }
+              else
+              {
+                if (((charRead) == ('n')))
+                {
+                  RR--;
+                  OttoBot.setTrims(YL, YR, RL, RR);
+                  calib_homePos();
+                  OttoBot.saveTrimsOnEEPROM();
+                }
+                else
+                {
+                  if (((charRead) == ('f')))
+                  {
+                    OttoBot.walk(1, 1000, 1);
+                  }
+                  else
+                  {
+                    if (((charRead) == ('h')))
+                    {
+                      OttoBot.home();
+                    }
+                    else
+                    {
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
